@@ -29,6 +29,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -110,6 +112,10 @@ fun Map(
         mapView.getMapAsync { map ->
             map.uiSettings.isLogoEnabled = false
             map.uiSettings.isCompassEnabled = false
+            // The default left margin leaves room for the logo, which is off. Tuck the credits
+            // button into the corner instead.
+            val edge = (8 * state.density).toInt()
+            map.uiSettings.setAttributionMargins(edge, 0, 0, edge)
             map.moveCamera(
                 CameraUpdateFactory.newCameraPosition(
                     CameraPosition.Builder()
@@ -143,6 +149,9 @@ fun Map(
     }
 
     val map = state.map
+    LaunchedEffect(map, palette) {
+        map?.uiSettings?.setAttributionTintColor(palette.mutedForeground.toArgb())
+    }
     LaunchedEffect(map, styleUrl) {
         val m = map ?: return@LaunchedEffect
         state.style = null
@@ -159,7 +168,8 @@ fun Map(
         LocalMapHandle provides handle,
         LocalMapcnColors provides palette,
     ) {
-        Box(modifier.background(palette.muted)) {
+        // Markers and popups are laid out over the map, so clip them to its bounds.
+        Box(modifier.clipToBounds().background(palette.muted)) {
             AndroidView(
                 factory = { mapView.also(::keepTouchesFromParents) },
                 modifier = Modifier.fillMaxSize(),
