@@ -154,7 +154,7 @@ private fun Section(title: String, text: String, dark: Boolean, content: @Compos
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = fg)
         Text(text, color = muted, fontSize = 14.sp)
-        Box(Modifier.fillMaxWidth().height(400.dp)) { content() }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
     }
 }
 
