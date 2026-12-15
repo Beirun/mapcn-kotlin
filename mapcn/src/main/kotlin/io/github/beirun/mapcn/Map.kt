@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -167,7 +168,8 @@ fun Map(
         LocalMapHandle provides handle,
         LocalMapcnColors provides palette,
     ) {
-        Box(modifier.background(palette.muted)) {
+        // Markers and popups are laid out over the map, so clip them to its bounds.
+        Box(modifier.clipToBounds().background(palette.muted)) {
             AndroidView(
                 factory = { mapView.also(::keepTouchesFromParents) },
                 modifier = Modifier.fillMaxSize(),
